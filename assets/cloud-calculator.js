@@ -1,0 +1,7 @@
+(() => {
+ const ids=['compute','storage','backup','network','other']; const currency=document.getElementById('currency'); const totalEl=document.getElementById('total'); const annualEl=document.getElementById('annual'); let current=0;
+ const fmt=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:currency.value,maximumFractionDigits:2}).format(n);
+ function calculate(){current=ids.reduce((sum,id)=>sum+Math.max(0,Number(document.getElementById(id).value)||0),0);totalEl.textContent=fmt(current);annualEl.textContent='Estimated annual total: '+fmt(current*12)}
+ ids.forEach(id=>document.getElementById(id).addEventListener('input',calculate)); currency.addEventListener('change',calculate);
+ document.getElementById('download-report').addEventListener('click',()=>{const rows=[['SAARTHI Cloud Cost Estimate','Monthly amount'],...ids.map(id=>[document.querySelector(`label[for="${id}"]`).textContent,document.getElementById(id).value]),['Estimated monthly total',current],['Estimated annual total',current*12],['Currency',currency.value],['Note','Planning estimate only; verify vendor quotes.']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='saarthi-cloud-cost-estimate.csv';a.click();URL.revokeObjectURL(url)});calculate();
+})();
